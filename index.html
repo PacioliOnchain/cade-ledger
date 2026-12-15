@@ -176,7 +176,8 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
     <p><b>Valuation.</b> Market cap = the buy-and-burn run rate (this month × 12) × your multiple, plus whatever pre-launch expectation is left. That expectation starts at today's market cap and fades to zero over the months you set. The multiple works like a P/E: what the market pays for each $1 a year that buys and burns the token. Hyperliquid trades at about 20x its yearly buybacks and pump.fun at about 5x to 6x.</p>
     <p><b>Why there's no selling slider.</b> Holders taking profit into buybacks is real, but it's already inside those real-world multiples: Hyperliquid trades at 20x even though its holders sell into its buybacks every day. Adding a separate selling haircut on top would count it twice. If you think more people will sell, use a lower multiple.</p>
     <p><b>Burns.</b> Tokens are bought at that month's price and burned, so supply shrinks and the price per token rises faster than the market cap. If volume stops growing, the market cap stops growing too, but the price keeps creeping up as supply falls.</p>
-    <p><b>Base case.</b> Every slider opens on my base case from the thread, marked with a small tick on the track. The ↺ next to a value takes that one slider back; "Reset to base case" resets them all.</p>
+    <p><b>Chart views.</b> Realistic (the default) adds day-to-day swings around the model line, sized from PUMPCADE's real moves over the last 6 months and eased as the market cap grows. The swings are illustrative and always end on the model number. Linear shows the smooth model line on an even scale. Log spaces the scale by multiples of ten, so a 2x looks the same size wherever it happens.</p>
+    <p><b>Base case.</b> Every slider opens on my base case, marked with a small tick on the track. The ↺ next to a value takes that one slider back; "Reset to base case" resets them all.</p>
     <p><b>Benchmarks on the sliders.</b> The labels under some sliders show where real platforms sit, so you can see what's been done before. Tap one to use its number. They come from public reporting at different dates, several are worked out from two figures (noted below), and none of them are Cade's numbers.</p>
     <div id="srcs" style="break-inside:avoid;margin-bottom:10px"></div>
     <p><b>What it ignores.</b> Token unlocks, liquidity depth, timing within the month and broader market cycles. Holder selling is reflected in the multiple you pick. It shows what has to be true for a given market cap, not what will happen.</p>
@@ -242,7 +243,7 @@ const P=[
  {k:'pprice',l:'Pass price per month',min:0,max:100,step:1,pre:'$'},
  {k:'pburn',l:'Share of pass revenue burned',min:0,max:100,step:5,suf:'%',bm:[['Cade',100,'cadePass']]},
 ];
-const d0=new Date();const defLaunch=(()=>{const d=new Date(d0.getFullYear(),d0.getMonth()+6,1);return d.getFullYear()*100+d.getMonth()+1})();
+const defLaunch=202702;
 const PRE={base:{ramp:12,mult:10,fade:12,users:500000,growth:50,vol:4000,fee:1,fburn:25,pass:10,pprice:20,pburn:100}};
 let V={launch:defLaunch,...PRE.base}, preset=null, scale='real', H=2, mode='mc';
 const launchT=v=>Date.UTC(Math.floor(v.launch/100),(v.launch%100)-1,1);
