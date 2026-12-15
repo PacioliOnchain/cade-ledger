@@ -125,9 +125,9 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 <div class="wrap">
 <div class="intro">
  <div><h1>Pick a launch date, set the inputs, <em>watch the market cap move.</em></h1>
- <p>Model it yourself, starting from a conservative baseline. The labels under the sliders show where Kalshi, Polymarket, Hyperliquid and pump.fun sit today. The chart is live up to today. From there it simulates PUMPCADE month by month: once Cade launches, users, trading and passes turn into buy-and-burn, and the market cap is valued on that flow. Every input is an assumption until Cade publishes real numbers.</p></div>
+ <p>It opens on my base case from the thread: 500K users trading $4,000 a month each gets PUMPCADE to about $967M two years after launch. Change anything from there. The labels under the sliders show where Kalshi, Polymarket, Hyperliquid and pump.fun sit, and the chart is live up to today.</p></div>
  <div class="presets" id="presets">
-  <button class="btn" id="reset" type="button">Reset to baseline</button>
+  <button class="btn" id="reset" type="button">Reset to base case</button>
   <button class="btn" id="share" type="button">Copy link to this scenario</button>
  </div>
 </div>
@@ -140,7 +140,7 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
    <div class="ph"><h2 id="ctitle">Market cap: live history and simulation</h2>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
      <div class="tabs" id="mode"><button data-m="mc" aria-pressed="true">Market cap</button><button data-m="px" aria-pressed="false">Price</button></div>
-     <div class="tabs" id="hz"><button data-h="1" aria-pressed="false">1Y</button><button data-h="3" aria-pressed="true">3Y</button><button data-h="5" aria-pressed="false">5Y</button></div>
+     <div class="tabs" id="hz"><button data-h="1" aria-pressed="false">1Y</button><button data-h="2" aria-pressed="true">2Y</button><button data-h="3" aria-pressed="false">3Y</button><button data-h="5" aria-pressed="false">5Y</button></div>
      <div class="tabs" id="scale"><button data-s="log" aria-pressed="true">Log</button><button data-s="lin" aria-pressed="false">Lin</button></div>
     </div></div>
    <div class="cw"><svg id="chart" role="img" aria-label="PUMPCADE market cap history and simulation"></svg><div id="tip"></div></div>
@@ -169,15 +169,15 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
   <details class="pan"><summary>How the simulation works, and what's fact vs assumption</summary>
    <div class="notes">
     <p><b>Live history (fact).</b> The chart up to today is the daily close from GeckoTerminal for the main PumpSwap pool, times today's supply. Today's price, market cap and supply load live from DexScreener.</p>
-    <p><b>Before launch.</b> The market cap is held at today's level until your launch date. All of today's value is expectation, because Cade isn't live yet.</p>
+    <p><b>Before launch.</b> The market cap is held at today's level until your launch date.</p>
     <p><b>After launch.</b> Users ramp up to your target over the ramp-up months, then grow at your yearly rate. Each month: users × trading volume × fee × share burned, plus pass buyers × pass price × share burned, is spent buying and burning PUMPCADE.</p>
     <p><b>Passes (part fact).</b> Cade's tokenomics article says: "If a user purchases a pass with USDC, the platform uses that USDC to buy $PUMPCADE and burn it." The price, take-up and share burned are assumptions. Trading fee rates and the burn split haven't been published either.</p>
-    <p><b>Selling into buybacks.</b> When Cade buys back tokens, some of them come from holders taking profit. Those tokens still get burned, so supply falls by the full amount, but only the rest is new demand. The model values the token on that net demand.</p><p><b>Valuation.</b> Market cap = the net buy-and-burn run rate (this month × 12, less the share sold into it) × your multiple, plus whatever expectation is left. The expectation starts at today's market cap and fades to zero over the months you set, so after that the token is valued on its buybacks alone. If real flow doesn't replace the hype, the line falls.</p>
-    <p><b>Burns.</b> Tokens are bought at that month's price and burned, so supply shrinks and the price per token rises faster than the market cap.</p>
-    <p><b>Baseline.</b> Every slider starts at a deliberately conservative setting, marked with a small tick on the track. The ↺ next to a value takes that one slider back to its baseline; "Reset to baseline" resets them all.</p>
+    <p><b>Selling into buybacks.</b> When Cade buys back tokens, most of them come from holders taking profit. Those tokens still get burned, so supply falls by the full amount, but only the rest is net buying that moves the price.</p><p><b>Price.</b> Each month the net buying flows into the pools, which are as deep as your liquidity setting (half on each side, constant product x × y = k). End price = start price × ((depth + net buying) ÷ depth)². Depth resets each month to the liquidity % of the new market cap. Tokens are burned at the average price paid.</p><p><b>Sense check.</b> Under the table the page shows the market cap as a multiple of the last 12 months of buy-and-burn, next to Hyperliquid (about 20x) and pump.fun (about 5x to 6x).</p>
+    
+    <p><b>Base case.</b> Every slider opens on my base case from the thread, marked with a small tick on the track. The ↺ next to a value takes that one slider back; "Reset to base case" resets them all.</p>
     <p><b>Benchmarks on the sliders.</b> The labels under some sliders show where real platforms sit, so you can see what's been done before. Tap one to use its number. They come from public reporting at different dates, several are worked out from two figures (noted below), and none of them are Cade's numbers.</p>
     <div id="srcs" style="break-inside:avoid;margin-bottom:10px"></div>
-    <p><b>What it ignores.</b> Token unlocks, liquidity depth, timing within the month and broader market cycles. Selling into buybacks is included through its own slider. It shows what has to be true for a given market cap, not what will happen.</p>
+    <p><b>What it ignores.</b> Token unlocks, pre-launch hype, new buyers who aren't part of the buyback, timing within the month and broader market cycles. Selling into buybacks is included through its own slider. It shows what has to be true for a given market cap, not what will happen.</p>
    </div>
   </details>
 
@@ -218,17 +218,17 @@ const SRC={
  pfBurn:['pump.fun uses 50% of net revenue to buy and burn PUMP since Apr 2026 (was 100%)','https://www.theblock.co/news/ecosystems/2026-04-28-pump-fun-burns-370-million-pump-399288'],
  hlMult:['Hyperliquid about $12.2B circulating market cap ÷ about $600M a year of buybacks, Aug 2026 ≈ 20x','https://www.coindesk.com/business/2026/08/09/hyperliquid-s-rwa-perps-boom-is-eating-into-the-revenue-that-backs-hype'],
  pfMult:['pump.fun about $1B circulating value ÷ about $160M to $210M a year of buybacks, Apr 2026 ≈ 5x to 6x','https://www.coindesk.com/markets/2026/04/29/pump-fun-burns-36-of-pump-supply-in-usd370-million-wipe-locks-50-revenue-into-ongoing-buybacks'],
+ pcLiq:['PUMPCADE about $493K of liquidity across its 4 main pools on a $12.7M market cap, 16 Dec 2026 (DexScreener)','https://dexscreener.com/solana/pumpcade'],
  cadePass:['Cade: "If a user purchases a pass with USDC, the platform uses that USDC to buy $PUMPCADE and burn it."','https://cade.market']
 };
-const BC={Polymarket:'#5b8cff',Kalshi:'#2fbf8a',Hyperliquid:'#7ee0cf','pump.fun':'#b6e36a',Cade:'#e0962a'};
+const BC={PUMPCADE:'#e0962a',Polymarket:'#5b8cff',Kalshi:'#2fbf8a',Hyperliquid:'#7ee0cf','pump.fun':'#b6e36a',Cade:'#e0962a'};
 const P=[
  {g:'Launch'},
  {k:'launch',l:'Cade launch date',type:'month',hint:'Your guess. Cade hasn\'t announced a date'},
  {k:'ramp',l:'Months to ramp up users',min:1,max:24,step:1,suf:'mo',hint:'Linear climb from 0 to the user target. No real standard, so it\'s your call'},
  {g:'Market'},
- {k:'mult',l:'Market multiple (like a P/E)',min:2,max:60,step:1,suf:'x',hint:'',bm:[['Hyperliquid',20,'hlMult'],['pump.fun',6,'pfMult']]},
- {k:'sell',l:'Holders selling into buybacks',min:0,max:100,step:5,suf:'%',hint:'Of every $1 of buyback, how much is met by holders taking profit. Those tokens still get burned, but only the rest is new demand. A guess, no one publishes this'},
- {k:'fade',l:'Months until valued on buybacks only',min:1,max:36,step:1,suf:'mo',hint:'Today\'s hype fades over this many months after launch'},
+ {k:'sell',l:'Holders selling into buybacks',min:0,max:99,step:1,suf:'%',hint:'Of every $1 of buyback, how much is met by holders taking profit. Those tokens still get burned, but only the rest is net buying that moves the price. A guess, no one publishes this'},
+ {k:'liq',l:'Pool liquidity, % of market cap',min:0.5,max:20,step:0.1,suf:'%',hint:'How deep the pools are. Thinner pools mean each $1 of net buying moves the price more',bm:[['PUMPCADE',3.9,'pcLiq']]},
  {g:'Users'},
  {k:'users',l:'Active users after ramp-up',min:1000,max:10000000,log:1,fmt:'n',bm:[['Polymarket',679000,'pmUsers'],['Kalshi',5100000,'kaUsers']]},
  {k:'growth',l:'User growth per year after that',min:0,max:1000,step:5,suf:'%',bm:[['Polymarket',47,'pmGrowth'],['Kalshi',750,'kaGrowth']]},
@@ -238,29 +238,37 @@ const P=[
  {k:'fburn',l:'Share of fees used to buy and burn',min:0,max:100,step:5,suf:'%',hint:'Cade splits fees between burns, users, creators and the platform',bm:[['pump.fun',50,'pfBurn'],['Hyperliquid',97,'hlBurn']]},
  {g:'Passes'},
  {k:'pass',l:'Users who buy a pass',min:0,max:60,step:1,suf:'%'},
- {k:'pprice',l:'Pass price per month',min:0,max:100,step:1,pre:'$'},
+ {k:'pprice',l:'Pass price per month',min:0,max:100,step:1,pre:'$',hint:'Half pay monthly, half pay yearly at 10x the monthly price'},
  {k:'pburn',l:'Share of pass revenue burned',min:0,max:100,step:5,suf:'%',bm:[['Cade',100,'cadePass']]},
 ];
 const d0=new Date();const defLaunch=(()=>{const d=new Date(d0.getFullYear(),d0.getMonth()+6,1);return d.getFullYear()*100+d.getMonth()+1})();
-const PRE={base:{ramp:12,sell:90,mult:15,fade:12,users:50000,growth:25,vol:800,fee:1,fburn:25,pass:5,pprice:20,pburn:100}};
-let V={launch:defLaunch,...PRE.base}, preset=null, scale='log', H=3, mode='mc';
+const PRE={base:{ramp:12,sell:90,liq:4.3,users:500000,growth:0,vol:4000,fee:1,fburn:25,pass:10,pprice:20,pburn:100}};
+let V={launch:defLaunch,...PRE.base}, preset=null, scale='log', H=2, mode='mc';
 const launchT=v=>Date.UTC(Math.floor(v.launch/100),(v.launch%100)-1,1);
 
 // ---------- simulation ----------
 function sim(v,years=H){
- const L=launchT(v), out=[], start=new Date(NOW.t);
- let sup=NOW.supply, t=Date.UTC(start.getUTCFullYear(),start.getUTCMonth(),1), end=Date.UTC(new Date(L).getUTCFullYear()+years,new Date(L).getUTCMonth(),1);
- out.push({t:NOW.t,mc:NOW.mc,sup,price:NOW.mc/sup,u:0,spend:0,fb:0,pb:0,m:-1});
- let i=0;
- while(t<end&&i<200){
+ const L=launchT(v), out=[], start=new Date(NOW.t), MO=30.44*864e5;
+ let sup=NOW.supply, p=NOW.price, t=Date.UTC(start.getUTCFullYear(),start.getUTCMonth(),1), end=Date.UTC(new Date(L).getUTCFullYear()+years,new Date(L).getUTCMonth()-1,1);
+ out.push({t:NOW.t,mc:p*sup,sup,price:p,u:0,spend:0,fb:0,pb:0,m:-1});
+ const newA=[],ren=[];let prevS=0,i=0,k=0;
+ while(t<end&&i<240){
   i++;const dt=new Date(t);t=Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,1);
-  const m=Math.round((t-L)/(30.44*864e5)); // months since launch
-  let u=0;if(m>0)u=m<=v.ramp?v.users*m/v.ramp:v.users*Math.pow(1+v.growth/100,(m-v.ramp)/12);
-  const fb=u*v.vol*v.fee/100*v.fburn/100, pb=u*v.pass/100*v.pprice*v.pburn/100, spend=fb+pb;
-  const prem=NOW.mc*Math.max(0,Math.min(1,1-m/v.fade));
-  const net=spend*(1-v.sell/100), mc=net*12*v.mult+prem, price=mc/sup;
-  if(price>0)sup=Math.max(sup-spend/price,sup*0.2);
-  out.push({t,mc,sup,price:mc/sup,u,spend,net,fb,pb,m});
+  const m=t>=L?Math.round((t-L)/MO)+1:0;
+  let u=0,fb=0,pb=0;
+  if(m>0){
+   u=m<=v.ramp?v.users*m/v.ramp:v.users*Math.pow(1+v.growth/100,(m-v.ramp)/12);
+   fb=u*v.vol*v.fee/100*v.fburn/100;
+   const subs=u*v.pass/100, nw=Math.max(0,subs-prevS);prevS=subs;
+   newA[k]=0.5*nw*v.pprice*10; ren[k]=k>=12?(newA[k-12]+ren[k-12]):0;
+   pb=(0.5*subs*v.pprice+newA[k]+ren[k])*v.pburn/100; k++;
+  }
+  const spend=fb+pb;
+  if(spend>0){
+   const depth=p*sup*v.liq/100/2, net=spend*(1-v.sell/100), p1=p*Math.pow((depth+net)/depth,2), avg=Math.sqrt(p*p1);
+   sup=Math.max(sup-spend/avg,sup*0.01);p=p1;
+  }
+  out.push({t,mc:p*sup,sup,price:p,u,spend,fb,pb,m});
  }
  return out;
 }
@@ -275,8 +283,8 @@ let html='',gi=0;
 for(const p of P){
  if(p.g){html+=(gi++?'</div>':'')+`<div class="grp"><h3>${p.g}</h3>`;continue}
  if(p.type=='month'){html+=`<div class="in"><div class="top"><label for="n_launch">${esc(p.l)}</label><span class="val"><input type="month" id="n_launch" style="width:140px"></span></div><div class="hint">${esc(p.hint)}</div></div>`;continue}
- html+=`<div class="in"><div class="top"><label for="r_${p.k}">${esc(p.l)}</label><span class="tr2"><button class="rs" id="rs_${p.k}" type="button" title="Back to baseline" aria-label="Reset ${esc(p.l)} to baseline">↺</button><span class="val">${p.pre?`<span>${p.pre}</span>`:''}<input id="n_${p.k}" inputmode="decimal" aria-label="${esc(p.l)}">${p.suf?`<span>${p.suf}</span>`:''}</span></span></div>
- <div class="rw"><input type="range" id="r_${p.k}" min="${p.log?0:p.min}" max="${p.log?1000:p.max}" step="${p.log?1:p.step||1}"><span class="bl" id="bl_${p.k}" title="Baseline"></span></div>${p.bm?`<div class="marks" id="mk_${p.k}"></div>`:''}${p.hint!==undefined?`<div class="hint" id="h_${p.k}">${esc(p.hint)}</div>`:''}</div>`;
+ html+=`<div class="in"><div class="top"><label for="r_${p.k}">${esc(p.l)}</label><span class="tr2"><button class="rs" id="rs_${p.k}" type="button" title="Back to base case" aria-label="Reset ${esc(p.l)} to base case">↺</button><span class="val">${p.pre?`<span>${p.pre}</span>`:''}<input id="n_${p.k}" inputmode="decimal" aria-label="${esc(p.l)}">${p.suf?`<span>${p.suf}</span>`:''}</span></span></div>
+ <div class="rw"><input type="range" id="r_${p.k}" min="${p.log?0:p.min}" max="${p.log?1000:p.max}" step="${p.log?1:p.step||1}"><span class="bl" id="bl_${p.k}" title="Base case"></span></div>${p.bm?`<div class="marks" id="mk_${p.k}"></div>`:''}${p.hint!==undefined?`<div class="hint" id="h_${p.k}">${esc(p.hint)}</div>`:''}</div>`;
 }
 $('#inputs').innerHTML=html+'</div>';
 const pct=(p,v)=>{const s2=toS(p,v),mn=p.log?0:p.min,mx=p.log?1000:p.max;return Math.max(0,Math.min(1,(s2-mn)/(mx-mn)))};
@@ -293,20 +301,19 @@ for(const p of P){if(!p.k||p.type)continue;
 for(const p of P){if(!p.k||p.type)continue;$('#rs_'+p.k).addEventListener('click',()=>{V[p.k]=PRE.base[p.k];syncInputs();changed()})}
 $('#srcs').innerHTML='<ul style="margin:0;padding-left:18px">'+Object.values(SRC).map(x=>`<li style="margin-bottom:5px"><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join('')+'</ul>';
 function fill(r){r.style.setProperty('--f',((r.value-r.min)/(r.max-r.min)*100)+'%')}
-function syncInputs(){for(const p of P){if(!p.k)continue;if(p.type=='month'){$('#n_launch').value=ym2str(V.launch);continue}const r=$('#r_'+p.k);r.value=toS(p,V[p.k]);$('#n_'+p.k).value=showVal(p,V[p.k]);fill(r);$('#rs_'+p.k).classList.toggle('on',Math.abs(V[p.k]-PRE.base[p.k])>1e-9)}
- $('#h_mult').textContent=`${V.mult}x: the market pays $${V.mult} for every $1 a year of net buy-and-burn, so buybacks equal ${(100/V.mult).toFixed(1)}% of market cap a year. Low = sceptical, high = expects growth`}
+function syncInputs(){for(const p of P){if(!p.k)continue;if(p.type=='month'){$('#n_launch').value=ym2str(V.launch);continue}const r=$('#r_'+p.k);r.value=toS(p,V[p.k]);$('#n_'+p.k).value=showVal(p,V[p.k]);fill(r);$('#rs_'+p.k).classList.toggle('on',Math.abs(V[p.k]-PRE.base[p.k])>1e-9)}}
 for(const p of P){if(!p.k)continue;
  if(p.type=='month'){$('#n_launch').addEventListener('change',e=>{const m=e.target.value.match(/^(\d{4})-(\d{2})$/);if(m){V.launch=+m[1]*100+ +m[2];changed()}});continue}
  const r=$('#r_'+p.k),n=$('#n_'+p.k);
- r.addEventListener('input',()=>{V[p.k]=fromS(p,r.value);n.value=showVal(p,V[p.k]);fill(r);$('#rs_'+p.k).classList.toggle('on',Math.abs(V[p.k]-PRE.base[p.k])>1e-9);if(p.k=='mult')syncInputs();changed()});
+ r.addEventListener('input',()=>{V[p.k]=fromS(p,r.value);n.value=showVal(p,V[p.k]);fill(r);$('#rs_'+p.k).classList.toggle('on',Math.abs(V[p.k]-PRE.base[p.k])>1e-9);changed()});
  n.addEventListener('change',()=>{let x=parseFloat(n.value.replace(/[^0-9.]/g,''));if(isNaN(x))x=V[p.k];V[p.k]=Math.max(p.min,Math.min(p.log?p.max*10:p.max,x));syncInputs();changed()});
 }
 function changed(){render();saveHash()}
-$('#reset').addEventListener('click',()=>{V={launch:defLaunch,...PRE.base};syncInputs();changed();toast('Back to the conservative baseline')});
+$('#reset').addEventListener('click',()=>{V={launch:defLaunch,...PRE.base};syncInputs();changed();toast('Back to the base case')});
 
 // ---------- share ----------
 function saveHash(){history.replaceState(null,'','#'+Object.entries(V).map(([k,v])=>k+'='+(+v)).join('&')+'&h='+H)}
-function loadHash(){const h=location.hash.slice(1);if(!h.includes('='))return false;const o={};for(const kv of h.split('&')){const[k,v]=kv.split('=');if(k=='h'&&[1,3,5].includes(+v))H=+v;else if((k in PRE.base||k=='launch')&&!isNaN(+v))o[k]=+v}
+function loadHash(){const h=location.hash.slice(1);if(!h.includes('='))return false;const o={};for(const kv of h.split('&')){const[k,v]=kv.split('=');if(k=='h'&&[1,2,3,5].includes(+v))H=+v;else if((k in PRE.base||k=='launch')&&!isNaN(+v))o[k]=+v}
  if(Object.keys(o).length<3)return false;V={...V,...o};return true}
 $('#share').addEventListener('click',async()=>{saveHash();try{await navigator.clipboard.writeText(location.href);toast('Link copied. Anyone who opens it sees your scenario')}catch(e){toast('Copy the address bar to share this scenario')}});
 function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2600)}
@@ -333,19 +340,20 @@ function render(){
  const ys=[...Array(H)].map((_,i)=>{const y=i+1,rr=R.filter(r=>r.m>12*(y-1)&&r.m<=12*y);return{y,fb:rr.reduce((a,r)=>a+r.fb,0),pb:rr.reduce((a,r)=>a+r.pb,0)}});
  const mx=Math.max(...ys.map(o=>o.fb+o.pb))||1;
  $('#mix').innerHTML='<div style="font-size:12.5px;color:var(--dim);margin-bottom:4px">Buy-and-burn per year after launch</div>'+ys.map(o=>{const s=o.fb+o.pb;return `<div class="r"><div class="nm"><span>Year ${o.y}</span><b>${fm(s)}</b></div><div class="bar" style="width:${Math.max(2,s/mx*100)}%"><i style="width:${s?o.fb/s*100:0}%;background:var(--acc)"></i><i style="width:${s?o.pb/s*100:0}%;background:#7c6a4a"></i></div></div>`}).join('')+`<div class="legend"><span><i style="background:var(--acc)"></i>Trading fees</span><span><i style="background:#7c6a4a"></i>Passes</span></div>`;
- const keep=1-V.sell/100, need=keep>0?NOW.mc/(V.mult*keep):Infinity, run1=(y1.spend||0)*12;
- $('#ins').innerHTML=`To hold today's <b>${fm(NOW.mc)}</b> on buybacks alone at ${V.mult}x with ${V.sell}% sold into them, Cade needs <b>${fm(need)}</b> a year of buy-and-burn, about <b>${fm(need/12)}</b> a month. Your simulation gets there ${(()=>{const r=R.find(r=>r.m>0&&r.spend*12>=need);return r?'<b>'+Math.max(1,r.m)+(Math.max(1,r.m)==1?' month':' months')+'</b> after launch':'<b>not within '+H+' years</b>'})()}.${run1?` One year in, it's running at <b>${fm(run1)}</b> a year.`:''}`;
- $('#senh').textContent='Market cap '+H+' years after launch: users vs multiple';
+ const trail=R.filter(r=>r.m>last.m-12&&r.m<=last.m).reduce((a,r)=>a+r.spend,0), im=trail?last.mc/trail:Infinity;
+ $('#ins').innerHTML=`${H} years after launch the market cap is <b>${isFinite(im)?fx(im):'n/a'}</b> its last 12 months of buy-and-burn (<b>${fm(trail)}</b>). For comparison, Hyperliquid trades at about <b>20x</b> its yearly buybacks and pump.fun at about <b>5x to 6x</b>. Much higher than that and the market is paying for growth that hasn't happened yet.`;
+ $('#senh').textContent='Market cap '+H+' years after launch: users vs holders selling into buybacks';
  sens();draw();
 }
 
 function sens(){
- const us=[0.25,0.5,1,2,4].map(m=>nice(V.users*m)), ms=[V.mult*0.5,V.mult*0.75,V.mult,V.mult*1.5,V.mult*2].map(Math.round);
- let h='<div class="h">Users ↓ multiple →</div>'+ms.map(m=>`<div class="h">${m}x</div>`).join('');
+ const us=[0.25,0.5,1,2,4].map(m=>nice(V.users*m)), ss=[...new Set([80,85,90,95,98,V.sell])].sort((a,b)=>a-b).slice(0,6);
+ let h='<div class="h">Users ↓ selling →</div>'+ss.map(m=>`<div class="h">${m}%</div>`).join('');
+ $('#sens').style.gridTemplateColumns=`auto repeat(${ss.length},minmax(0,1fr))`;
  for(const u of us){h+=`<div class="h" style="text-align:right">${fn(u)}</div>`;
-  for(const m of ms){const R=sim({...V,users:u,mult:m}),r=R[R.length-1],x=r.mc/NOW.mc,t=Math.max(0,Math.min(1,(Math.log10(x)+1)/3));
+  for(const m of ss){const R=sim({...V,users:u,sell:m}),r=R[R.length-1],x=r.mc/NOW.mc,t=Math.max(0,Math.min(1,(Math.log10(x)+1)/3));
    const col=x<1?`rgba(239,91,79,${0.35+0.5*(1-Math.min(1,x))})`:`rgba(224,150,42,${0.25+0.75*t})`;
-   h+=`<div class="c${u==nice(V.users)&&m==V.mult?' me':''}" style="background:${col}" title="${fm(r.mc)}, ${fx(x)} today">${fm(r.mc)}</div>`}}
+   h+=`<div class="c${u==nice(V.users)&&m==V.sell?' me':''}" style="background:${col}" title="${fm(r.mc)}, ${fx(x)} today">${fm(r.mc)}</div>`}}
  $('#sens').innerHTML=h;
 }
 
@@ -381,7 +389,7 @@ function draw(){
  const path=s=>s.map((r,i)=>(i?'L':'M')+x(r.t).toFixed(1)+' '+y(v(r)).toFixed(1)).join('');
  const yp=path(S.you), ls=S.you[S.you.length-1];
  g+=`<path d="${yp}L${x(ls.t)} ${Ht-pb}L${x(NOW.t)} ${Ht-pb}Z" fill="url(#ga)"/><path d="${yp}" fill="none" stroke="#e0962a" stroke-width="3" stroke-linejoin="round"/>`;
- g+=`<circle cx="${x(NOW.t)}" cy="${y(v(S.you[0]))}" r="5" fill="#e0962a" stroke="#0c0b09" stroke-width="2"/><circle cx="${x(ls.t)}" cy="${y(v(ls))}" r="5" fill="#e0962a"/><text x="${x(ls.t)-8}" y="${y(v(ls))-12}" text-anchor="end" font-size="13" font-weight="600" fill="#f3b45a" font-family="IBM Plex Mono">${esc(fmt(v(ls)))}</text>`;
+ g+=`<circle cx="${x(NOW.t)}" cy="${y(v(S.you[0]))}" r="5" fill="#e0962a" stroke="#0c0b09" stroke-width="2"/><circle cx="${x(ls.t)}" cy="${y(v(ls))}" r="5" fill="#e0962a"/><text x="${x(ls.t)-8}" y="${y(v(ls))-12<pt+12?y(v(ls))+20:y(v(ls))-12}" text-anchor="end" font-size="13" font-weight="600" fill="#f3b45a" font-family="IBM Plex Mono">${esc(fmt(v(ls)))}</text>`;
  g+=`<line id="cx" y1="${pt}" y2="${Ht-pb}" stroke="#a39b8b" opacity="0"/><circle id="cd" r="4.5" fill="#f1ece2" stroke="#e0962a" stroke-width="2" opacity="0"/><rect id="hit" x="${pl}" y="0" width="${W-pl-pr}" height="${Ht}" fill="transparent"/>`;
  svg.innerHTML=g;
  const hit=svg.querySelector('#hit'),cx=svg.querySelector('#cx'),cd=svg.querySelector('#cd');
