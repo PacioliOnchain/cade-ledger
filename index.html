@@ -125,7 +125,7 @@ summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:
 <div class="wrap">
 <div class="intro">
  <div><h1>Pick a launch date, set the inputs, <em>watch the market cap move.</em></h1>
- <p>It opens on my base case from the thread: 500K users trading $4,000 a month each, valued at 10x a year of buy-and-burn. Change anything from there. The labels under the sliders show where Kalshi, Polymarket, Hyperliquid and pump.fun sit, and the chart is live up to today.</p></div>
+ <p>It opens on my base case: 500K users by the end of year one, growing 50% a year after that, trading $4,000 a month each, valued at 10x a year of buy-and-burn. Change anything from there. The labels under the sliders show where Kalshi, Polymarket, Hyperliquid and pump.fun sit, and the chart is live up to today.</p></div>
  <div class="presets" id="presets">
   <button class="btn" id="reset" type="button">Reset to base case</button>
   <button class="btn" id="share" type="button">Copy link to this scenario</button>
@@ -242,7 +242,7 @@ const P=[
  {k:'pburn',l:'Share of pass revenue burned',min:0,max:100,step:5,suf:'%',bm:[['Cade',100,'cadePass']]},
 ];
 const d0=new Date();const defLaunch=(()=>{const d=new Date(d0.getFullYear(),d0.getMonth()+6,1);return d.getFullYear()*100+d.getMonth()+1})();
-const PRE={base:{ramp:12,mult:10,fade:12,users:500000,growth:0,vol:4000,fee:1,fburn:25,pass:10,pprice:20,pburn:100}};
+const PRE={base:{ramp:12,mult:10,fade:12,users:500000,growth:50,vol:4000,fee:1,fburn:25,pass:10,pprice:20,pburn:100}};
 let V={launch:defLaunch,...PRE.base}, preset=null, scale='log', H=2, mode='mc';
 const launchT=v=>Date.UTC(Math.floor(v.launch/100),(v.launch%100)-1,1);
 
