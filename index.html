@@ -242,7 +242,7 @@ const P=[
  {k:'pburn',l:'Share of pass revenue burned',min:0,max:100,step:5,suf:'%',bm:[['Cade',100,'cadePass']]},
 ];
 const d0=new Date();const defLaunch=(()=>{const d=new Date(d0.getFullYear(),d0.getMonth()+6,1);return d.getFullYear()*100+d.getMonth()+1})();
-const PRE={base:{ramp:12,sell:50,mult:15,fade:12,users:50000,growth:25,vol:800,fee:1,fburn:25,pass:5,pprice:20,pburn:100}};
+const PRE={base:{ramp:12,sell:90,mult:15,fade:12,users:50000,growth:25,vol:800,fee:1,fburn:25,pass:5,pprice:20,pburn:100}};
 let V={launch:defLaunch,...PRE.base}, preset=null, scale='log', H=3, mode='mc';
 const launchT=v=>Date.UTC(Math.floor(v.launch/100),(v.launch%100)-1,1);
 
