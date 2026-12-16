@@ -30,7 +30,7 @@ ${histP?`<path d="${histP}" fill="none" stroke="#1d1d1f" stroke-width="3" stroke
 <circle cx="${tx}" cy="${y(NOW.mc)}" r="7" fill="#1d1d1f" stroke="#fff" stroke-width="3"/>
 </svg>`;
   const src='data:image/svg+xml;base64,'+(typeof Buffer!=='undefined'?Buffer.from(svg).toString('base64'):btoa(svg));
-  const tags=[h('div',{position:'absolute',left:tx-60,width:52,top:Y0-2,justifyContent:'flex-end',fontSize:17,color:'#8e8e93',fontWeight:500},'Today')];
+  const tags=[tx-60>X0?h('div',{position:'absolute',left:tx-60,width:52,top:Y0-2,justifyContent:'flex-end',fontSize:17,color:'#8e8e93',fontWeight:500},'Today'):h('div',{position:'absolute',left:tx+8,top:Y1-30,fontSize:17,color:'#8e8e93',fontWeight:500},'Today')];
   if(lt>NOW.t&&lt<t1)tags.push(h('div',{position:'absolute',left:lx+8,top:Y0-4,background:'#F29A1F',color:'#fff',fontSize:17,fontWeight:600,padding:'3px 10px',borderRadius:8},'Launch'));
   const xl=[];const y0=new Date(t0).getUTCFullYear()+1,y1=new Date(t1).getUTCFullYear();
   for(let yy=y0;yy<=y1;yy++){const t=Date.UTC(yy,0,1);if(t>t0&&t<t1&&x(t)<X1-30&&x(t)>X0+20)xl.push(h('div',{position:'absolute',left:x(t)-30,width:60,top:Y1+12,justifyContent:'center',fontSize:18,color:'#8e8e93',fontWeight:500},String(yy)))}
