@@ -333,7 +333,7 @@ $('#share').addEventListener('click',async()=>{saveHash();gc('share-link-copied'
 function isBase(){const B={launch:defLaunch,...PRE.base};return H==2&&Object.keys(B).every(k=>+V[k]==+B[k])}
 const SHARE=location.host.endsWith('.vercel.app')?location.origin:'https://cade-ledger.vercel.app';
 function shareURL(){const B={launch:defLaunch,...PRE.base};const d=Object.keys(B).filter(k=>+V[k]!==+B[k]).map(k=>k+'='+(+V[k]));d.push('h='+H);return SHARE+'/s?'+d.join('&')}
-function postHref(){const R=S.you,last=R[R.length-1];const txt=`My $PUMPCADE case: ${fm(last.mc)} ${H} year${H>1?'s':''} after Cade launches (${fx(last.mc/NOW.mc)} today). Build yours:`;return 'https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(shareURL())}
+function postHref(){const R=S.you,last=R[R.length-1];const txt=`My $PUMPCADE case: ${fm(last.mc)} ${H} year${H>1?'s':''} after Cade launches (${fx(last.mc/NOW.mc)} today).\n\nBuild yours:`;return 'https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(shareURL())}
 function updPost(){if(!S||!S.you)return;const h=postHref();for(const id of ['#post','#post2']){const a=$(id);if(a)a.href=h}}
 function postX(){saveHash();updPost();gc('post-to-x','Opened Post to X')}
 $('#post').addEventListener('click',postX);$('#post2').addEventListener('click',postX);setInterval(updPost,1500);
