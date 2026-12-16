@@ -1,1 +1,1 @@
-{"name":"cade-ledger","private":true,"type":"module","dependencies":{"@vercel/og":"1.0.3"}}
+{"name":"cade-ledger","private":true,"type":"module","dependencies":{"satori":"0.33.5","@resvg/resvg-js":"2.6.2"}}
