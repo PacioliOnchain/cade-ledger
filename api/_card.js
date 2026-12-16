@@ -45,17 +45,15 @@ export function card({v,h:H,NOW,hist,host}){
     h('div',{alignItems:'center',justifyContent:'space-between'},
       h('div',{alignItems:'center'},img(ICON,{width:44,height:44,borderRadius:22}),h('div',{fontSize:30,fontWeight:800,marginLeft:14,letterSpacing:-0.5},'Cade Ledger')),
       h('div',{alignItems:'center',background:'#fff',borderRadius:999,padding:'10px 20px',fontSize:20,color:'#6e6e73',fontWeight:500},
-        h('div',{width:10,height:10,borderRadius:5,background:NOW.live?'#34c759':'#c7c7cc',marginRight:10}),'PUMPCADE today',h('div',{color:'#1d1d1f',fontWeight:800,marginLeft:10},fm(NOW.mc)))),
+        'Build yours at',h('div',{color:'#1d1d1f',fontWeight:800,marginLeft:8},host))),
     h('div',{flex:1,marginTop:22,justifyContent:'space-between'},
       h('div',{flexDirection:'column',width:476},
         h('div',{fontSize:24,color:'#6e6e73',fontWeight:600},`My PUMPCADE case, ${H} year${H>1?'s':''} after launch`),
         h('div',{fontSize:132,fontWeight:800,letterSpacing:-6,lineHeight:1,marginTop:8,marginLeft:-4},fm(s.last.mc)),
-        h('div',{fontSize:26,fontWeight:600,marginTop:12,color:'#6e6e73'},h('div',{color:up?'#1a9e55':'#d64532',marginRight:8},(up?'+':'')+fx(s.mult)),`from today · ${fpx(s.price)} a token`),
+        h('div',{fontSize:26,fontWeight:600,marginTop:12,color:'#6e6e73'},h('div',{color:up?'#1a9e55':'#d64532',marginRight:8},(up?'+':'')+fx(s.mult)),`from ${fm(NOW.mc)} today · ${fpx(s.price)} a token`),
         h('div',{flexWrap:'wrap',marginTop:30},
           stat('Launch',fmon(Date.UTC(Math.floor(v.launch/100),v.launch%100-1,1))),stat('Users',fnum(v.users)),stat('Growth',v.growth+'% a yr'),
           stat('Fee',+v.fee+'%'),stat('Multiple',+v.mult+'x'),stat('Supply burned',(s.burned*100).toFixed(1)+'%'))),
       h('div',{background:'#fff',borderRadius:28,width:620,height:430,padding:'8px 4px 0 0'},chart(s.R,hist,NOW,v,616,422))),
-    h('div',{justifyContent:'space-between',alignItems:'center',fontSize:21,color:'#6e6e73',fontWeight:500,marginTop:14},
-      h('div',{},'Build your own case at ',h('div',{color:'#1d1d1f',fontWeight:700,marginLeft:6},host)),
-      h('div',{color:'#1d1d1f',fontWeight:700},'@PacioliOnchain')));
+    h('div',{justifyContent:'flex-end',alignItems:'center',fontSize:21,color:'#1d1d1f',fontWeight:700,marginTop:14},'@PacioliOnchain'));
 }
