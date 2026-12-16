@@ -112,7 +112,7 @@ td.mc{font-weight:700}
 .sens div{padding:9px 4px;text-align:center;border-radius:8px}
 .sens .h{color:var(--dim);background:none;font-weight:500}
 .sens .c{font-weight:600}
-.sens .me{outline:2px solid var(--ink);outline-offset:-2px}
+.sens .you{outline:2px solid var(--ink);outline-offset:-2px}.sens .hl{text-align:right}
 details.card{margin-top:20px;padding:0}
 details summary{cursor:pointer;list-style:none;padding:20px 28px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}
 details summary::after{content:'+';font-size:22px;color:var(--dim);font-weight:400}
@@ -129,7 +129,7 @@ details summary::-webkit-details-marker{display:none}
 @media(max-width:1060px){.grid{display:flex;flex-direction:column}main{display:contents}#chartpan{order:1}#side{order:2;width:100%}main>.row2,main>section.card:not(#chartpan){order:3;width:100%}main>.row2{margin-top:0}main>section.card:not(#chartpan){margin-top:0!important}.row2{grid-template-columns:minmax(0,1fr)}
  .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:9;background:rgba(29,29,31,.92);backdrop-filter:blur(12px);color:#fff;border-radius:16px;padding:12px 16px;justify-content:space-between;align-items:center;font-size:13px}
  .mbar b{font-size:17px;font-weight:700} .wrap{padding-bottom:90px}}
-@media(max-width:640px){.wrap{padding:14px 12px 90px}.card{padding:20px 18px;border-radius:20px}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}#chart{height:260px}.me,.now .px{display:none}.now .tk{display:none}.ctrls{gap:6px}.seg button{padding:7px 11px;font-size:13px}.nv{padding:10px 14px}.hero{font-size:52px}details summary{padding:18px}.notes{padding:0 18px 20px}}
+@media(max-width:640px){.wrap{padding:14px 12px 90px}.card{padding:20px 18px;border-radius:20px}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}#chart{height:260px}.me,.now .px{display:none}.sens{font-size:11.5px;gap:3px}.sens div{padding:8px 1px}.now .tk{display:none}.ctrls{gap:6px}.seg button{padding:7px 11px;font-size:13px}.nv{padding:10px 14px}.hero{font-size:52px}details summary{padding:18px}.notes{padding:0 18px 20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>window.goatcounter={path:function(){return location.pathname}}</script><script data-goatcounter="https://paciolionchain.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></head><body>
@@ -172,7 +172,7 @@ details summary::-webkit-details-marker{display:none}
 
   <section class="card" style="margin-top:20px">
    <h3 id="senh">Market cap at the end: users vs multiple</h3>
-   <div class="hint0">Everything else as set. Outlined = your scenario.</div>
+   <div class="hint0">Rows are users, columns are the market multiple. Everything else as set. Outlined = your scenario.</div>
    <div class="scroll"><div class="sens" id="sens"></div></div>
   </section>
  </main>
@@ -374,11 +374,11 @@ function render(){
 
 function sens(){
  const us=[0.25,0.5,1,2,4].map(m=>nice(V.users*m)), ms=[V.mult*0.5,V.mult*0.75,V.mult,V.mult*1.5,V.mult*2].map(Math.round);
- let h='<div class="h">Users ↓ multiple →</div>'+ms.map(m=>`<div class="h">${m}x</div>`).join('');
+ let h='<div class="h hl">Users</div>'+ms.map(m=>`<div class="h">${m}x</div>`).join('');
  for(const u of us){h+=`<div class="h" style="text-align:right">${fn(u)}</div>`;
   for(const m of ms){const R=sim({...V,users:u,mult:m}),r=R[R.length-1],x=r.mc/NOW.mc,t=Math.max(0,Math.min(1,(Math.log10(x)+1)/3));
    const col=x<1?`rgba(214,69,50,${0.12+0.35*(1-Math.min(1,x))})`:`rgba(242,154,31,${0.12+0.6*t})`;
-   h+=`<div class="c${u==nice(V.users)&&m==V.mult?' me':''}" style="background:${col}" title="${fm(r.mc)}, ${fx(x)} today">${fm(r.mc)}</div>`}}
+   h+=`<div class="c${u==nice(V.users)&&m==V.mult?' you':''}" style="background:${col}" title="${fm(r.mc)}, ${fx(x)} today">${fm(r.mc)}</div>`}}
  $('#sens').innerHTML=h;
 }
 
