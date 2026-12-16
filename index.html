@@ -307,7 +307,7 @@ for(const p of P){if(!p.k||p.type)continue;
  const ms=p.bm.map(b=>({n:b[0],v:b[1],s:SRC[b[2]],d:b[3],f:pct(p,b[1])})).sort((a,b)=>a.f-b.f);
  $('#mk_'+p.k).innerHTML=ms.map(m=>`<button type="button" class="mk" data-v="${m.v}" title="${esc(m.s[0])}"><i style="background:${BC[m.n]}"></i>${esc(m.n)} ${esc(fmtV(p,m.v))}${m.d?`<span class="md">${esc(m.d)}</span>`:''}</button>`).join('');
  $('#r_'+p.k).insertAdjacentHTML('afterend',ms.map(m=>`<span class="bt" style="left:${pos(m.f)};background:${BC[m.n]}" title="${esc(m.n)}"></span>`).join(''));
- $('#mk_'+p.k).addEventListener('click',e=>{const b=e.target.closest('.mk');if(!b)return;V[p.k]=+b.dataset.v;syncInputs();changed()});
+ $('#mk_'+p.k).addEventListener('click',e=>{const b=e.target.closest('.mk');if(!b)return;V[p.k]=+b.dataset.v;syncInputs();touch(p.k);changed()});
 }
 for(const p of P){if(!p.k||p.type)continue;$('#rs_'+p.k).addEventListener('click',()=>{V[p.k]=PRE.base[p.k];syncInputs();changed()})}
 $('#srcs').innerHTML='<ul style="margin:0;padding-left:18px">'+Object.values(SRC).map(x=>`<li style="margin-bottom:5px"><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join('')+'</ul>';
@@ -315,17 +315,18 @@ function fill(r){r.style.setProperty('--f',((r.value-r.min)/(r.max-r.min)*100)+'
 function syncInputs(){for(const p of P){if(!p.k)continue;if(p.type=='month'){$('#n_launch').value=ym2str(V.launch);continue}const r=$('#r_'+p.k);r.value=toS(p,V[p.k]);$('#n_'+p.k).value=showVal(p,V[p.k]);fill(r);$('#rs_'+p.k).classList.toggle('on',Math.abs(V[p.k]-PRE.base[p.k])>1e-9)}
  $('#h_mult').textContent=`${V.mult}x: the market pays $${V.mult} for every $1 a year of buy-and-burn, so buybacks equal ${(100/V.mult).toFixed(1)}% of market cap a year. Low = sceptical, high = expects growth`}
 for(const p of P){if(!p.k)continue;
- if(p.type=='month'){$('#n_launch').addEventListener('change',e=>{const m=e.target.value.match(/^(\d{4})-(\d{2})$/);if(m){V.launch=+m[1]*100+ +m[2];changed()}});continue}
+ if(p.type=='month'){$('#n_launch').addEventListener('change',e=>{const m=e.target.value.match(/^(\d{4})-(\d{2})$/);if(m){V.launch=+m[1]*100+ +m[2];touch('launch');changed()}});continue}
  const r=$('#r_'+p.k),n=$('#n_'+p.k);
- r.addEventListener('input',()=>{V[p.k]=fromS(p,r.value);n.value=showVal(p,V[p.k]);fill(r);$('#rs_'+p.k).classList.toggle('on',Math.abs(V[p.k]-PRE.base[p.k])>1e-9);if(p.k=='mult')syncInputs();changed()});
- n.addEventListener('change',()=>{let x=parseFloat(n.value.replace(/[^0-9.]/g,''));if(isNaN(x))x=V[p.k];V[p.k]=Math.max(p.min,Math.min(p.log?p.max*10:p.max,x));syncInputs();changed()});
+ r.addEventListener('input',()=>{V[p.k]=fromS(p,r.value);n.value=showVal(p,V[p.k]);fill(r);$('#rs_'+p.k).classList.toggle('on',Math.abs(V[p.k]-PRE.base[p.k])>1e-9);if(p.k=='mult')syncInputs();touch(p.k);changed()});
+ n.addEventListener('change',()=>{let x=parseFloat(n.value.replace(/[^0-9.]/g,''));if(isNaN(x))x=V[p.k];V[p.k]=Math.max(p.min,Math.min(p.log?p.max*10:p.max,x));syncInputs();touch(p.k);changed()});
 }
+let touched=false;const TN={launch:'launch date',ramp:'ramp-up months',mult:'market multiple',fade:'hype fade',users:'users',growth:'user growth',vol:'volume per user',fee:'fee',fburn:'fee burn share',pass:'pass take-up',pprice:'pass price',pburn:'pass burn share'};
+function touch(k){if(touched)return;touched=true;gc('first-change-'+k,'Changed a setting first: '+(TN[k]||k))}
 function changed(){render();saveHash()}
 $('#reset').addEventListener('click',()=>{V={launch:defLaunch,...PRE.base};syncInputs();changed();toast('Back to the base case')});
 
 // ---------- share ----------
 function gc(path,title,tries=0){if(window.goatcounter&&goatcounter.count){goatcounter.count({path,title,event:true})}else if(tries<20)setTimeout(()=>gc(path,title,tries+1),500)}
-if(location.hash.includes('='))gc('opened-shared-scenario','Opened a shared scenario');
 function saveHash(){history.replaceState(null,'','#'+Object.entries(V).map(([k,v])=>k+'='+(+v)).join('&')+'&h='+H)}
 function loadHash(){const h=location.hash.slice(1);if(!h.includes('='))return false;const o={};for(const kv of h.split('&')){const[k,v]=kv.split('=');if(k=='h'&&[1,2,3,5].includes(+v))H=+v;else if((k in PRE.base||k=='launch')&&!isNaN(+v))o[k]=+v}
  if(Object.keys(o).length<3)return false;V={...V,...o};return true}
@@ -461,7 +462,7 @@ async function live(first){
  }catch(e){}
 }
 $('#hz').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===H));
-loadHash();$('#hz').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===H));
+if(loadHash()&&!isBase())gc('opened-shared-scenario','Opened a shared scenario');$('#hz').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===H));
 syncInputs();showNow();render();live(true);
 setInterval(()=>{if(!document.hidden)live(false)},60000);
 window.addEventListener('hashchange',()=>{if(loadHash()){syncInputs();render()}});
