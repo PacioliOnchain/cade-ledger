@@ -286,20 +286,31 @@ function draw(){
  svg.onclick=m=>{const g=m.target.closest('.ev');if(g)window.open(EV[+g.dataset.i].url,'_blank','noopener')};
  document.getElementById('lgm').textContent='Market cap ('+(R==='w'?'hourly':'daily')+' close'+(log?', log scale':'')+')';
  document.getElementById('lgv').textContent=(R==='w'?'Hourly':'Daily')+' volume';
- VIS=ev; shown=30; table();
+ VIS=ev; shown=30; table(); minis(ev,P);
 }
 let VIS=[],SORT='t',DIR=-1,WF='',shown=30;
+function minis(ev,P){
+ const nm=R==='w'?'this week':R==='3m'?'last 3 months':'since launch';
+ const c=P[P.length-1].c,o=R==='w'?mc(C.find(r=>r[0]>=hLast-7*DAY+H)[1]):P[0].c;
+ const r1=ev.filter(e=>e.h1!=null),top=r1.reduce((a,e)=>!a||Math.abs(e.h1)>Math.abs(a.h1)?e:a,null);
+ const done=ev.filter(e=>e.h24!=null),up=done.filter(e=>e.h24>0).length;
+ let bu,bl;
+ if(R==='all'){bu=BASE.up;bl='of all hours'}
+ else if(R==='w'){const t0=hLast-7*DAY+H,m=new Map(C.map(r=>[r[0],r[4]]));let n=0,u=0;C.forEach(r=>{if(r[0]<t0)return;const f=m.get(r[0]+DAY);if(f!=null){n++;if(f>r[4])u++}});bu=n?Math.round(u/n*100):null;bl='of all hours'}
+ else{let n=0,u=0;for(let i=0;i<P.length-1;i++){n++;if(P[i+1].c>P[i].c)u++}bu=Math.round(u/n*100);bl='of all days'}
+ const cap=s=>s[0].toUpperCase()+s.slice(1);
+ document.getElementById('minis').innerHTML=
+ `<div class="mini"><div class="l">Market cap, ${nm}</div><div class="v ${c>=o?'up':'dn'}">${fP((c/o-1)*100)}</div><div class="n">${fM(o)} to ${fM(c)}</div></div>`+
+ `<div class="mini"><div class="l">Biggest 1 hour reaction, ${nm}</div><div class="v ${top?cls(top.h1):''}">${top?fP(top.h1):'–'}</div><div class="n">${top?esc(top.lab||(top.txt.length>34?top.txt.slice(0,32).trimEnd()+'…':top.txt)):'No posts'}</div></div>`+
+ `<div class="mini"><div class="l">Price up 24h after a post</div><div class="v">${done.length?Math.round(up/done.length*100)+'%':'–'}</div><div class="n">${done.length?up+' of '+done.length+' posts'+(bu!=null?' · vs '+bu+'% '+bl:''):'Too recent to measure'}</div></div>`+
+ `<div class="mini"><div class="l">Team posts logged</div><div class="v">${ev.length}</div><div class="n">${cap(nm)}, by a fixed rule</div></div>`;
+}
 function stats(){
  const ws=hLast-7*DAY+H,Wk=C.filter(r=>r[0]>=ws),o=mc(Wk[0][1]),c=mc(Wk[Wk.length-1][4]);
  const wk=EV.filter(e=>e.t>=ws-H&&e.h1!=null),top=wk.reduce((a,e)=>Math.abs(e.h1)>Math.abs(a.h1)?e:a,wk[0]);
  const done=EV.filter(e=>e.h24!=null),up=done.filter(e=>e.h24>0).length,big=done.filter(e=>Math.abs(e.h24)>=10).length;
  const preAvg=done.filter(e=>e.pre!=null).reduce((a,e)=>a+e.pre,0)/done.filter(e=>e.pre!=null).length;
  const med=(a=>{a=a.slice().sort((x,y)=>x-y);return a[a.length>>1]})(done.map(e=>e.h24));
- document.getElementById('minis').innerHTML=
- `<div class="mini"><div class="l">Market cap, last 7 days</div><div class="v ${c>=o?'up':'dn'}">${fP((c/o-1)*100)}</div><div class="n">${fM(o)} to ${fM(c)}</div></div>`+
- `<div class="mini"><div class="l">Biggest 1 hour reaction this week</div><div class="v ${cls(top.h1)}">${fP(top.h1)}</div><div class="n">${esc(top.lab||top.txt.slice(0,30))}</div></div>`+
- `<div class="mini"><div class="l">Price up 24h after a post</div><div class="v">${Math.round(up/done.length*100)}%</div><div class="n">vs ${BASE.up}% of all hours since launch</div></div>`+
- `<div class="mini"><div class="l">Team posts logged</div><div class="v">${EV.length}</div><div class="n">Since launch, by a fixed rule</div></div>`;
  window.__ins={w:`<b>This week:</b> the biggest reaction was "${esc(top.lab||top.txt)}": ${fP(top.h1)} in the first hour. ${(n=>n===wk.length-1?'None of the other '+n+' posts':(wk.length-1-n)+' of the other '+(wk.length-1)+' posts')(wk.filter(e=>e!==top&&Math.abs(e.h1)<5).length)} moved the price 5% or more in the first hour.`,
   a:`<b>Since launch (${done.length} posts):</b> the price was higher 24 hours later after ${Math.round(up/done.length*100)}% of posts, the same as any random hour (${BASE.up}%). The median 24h move after a post is ${fP(med)}, against ${fP(BASE.med)} for any hour. ${Math.round(big/done.length*100)}% of posts were followed by a 10%+ move either way, against ${BASE.big}% of all hours. Posts don't predict direction. They do tend to come after a run: the average move in the 24 hours <i>before</i> a post is ${fP(preAvg)}, against ${fP(BASE.mean)} for any 24 hours.`};
 }
