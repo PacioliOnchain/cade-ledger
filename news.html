@@ -133,7 +133,7 @@ details summary::-webkit-details-marker{display:none}
 @media(max-width:640px){.wrap{padding:14px 12px 90px}.card{padding:20px 18px;border-radius:20px}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}#chart{height:260px}.me,.now .px{display:none}.sens{font-size:11.5px;gap:3px}.sens div{padding:8px 1px}.now .tk{display:none}.ctrls{gap:6px}.seg button{padding:7px 11px;font-size:13px}.nv{padding:10px 14px}.hero{font-size:52px}details summary{padding:18px}.notes{padding:0 18px 20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-.tabs{display:flex;gap:4px;margin-left:8px}
+.nv{min-height:64px;box-sizing:border-box}.tabs{display:flex;gap:4px;margin-left:8px}
 .tabs a{font-size:13.5px;font-weight:600;color:var(--mute);text-decoration:none;padding:7px 12px;border-radius:999px}
 .tabs a:hover{color:var(--ink)}
 .tabs a.on{background:var(--soft);color:var(--ink)}
@@ -185,7 +185,7 @@ tr.top td{background:#fff7ec}
  <section class="card" style="margin-top:20px">
   <h2 id="th">The posts</h2>
   <div class="hint0">Every move is measured from the market cap just before the post, on hourly candles.</div>
-  <div class="ctrls" style="margin:12px 0 0"><div class="seg" id="srt"><button data-s="t" aria-pressed="true">Newest</button><button data-s="up" aria-pressed="false">Biggest rise</button><button data-s="dn" aria-pressed="false">Biggest fall</button></div><div class="seg" id="who"><button data-w="" aria-pressed="true">Everyone</button><button data-w="Pop" aria-pressed="false">Pop</button><button data-w="Cade" aria-pressed="false">Cade</button><button data-w="Kosgood" aria-pressed="false">Kosgood</button></div></div>
+  <div class="ctrls" style="margin:12px 0 0"><div class="seg" id="srt"><button data-s="t" aria-pressed="true">Date</button><button data-s="pre" aria-pressed="false">24h before</button><button data-s="h1" aria-pressed="false">1h</button><button data-s="h24" aria-pressed="false">24h</button><button data-s="d7" aria-pressed="false">7d</button></div><div class="seg" id="dir"><button data-d="-1" aria-pressed="true">Newest first</button><button data-d="1" aria-pressed="false">Oldest first</button></div><div class="seg" id="who"><button data-w="" aria-pressed="true">Everyone</button><button data-w="Pop" aria-pressed="false">Pop</button><button data-w="Cade" aria-pressed="false">Cade</button><button data-w="Kosgood" aria-pressed="false">Kosgood</button></div></div>
   <div class="scroll"><table id="tbl"></table></div>
   <button class="resetl" id="more" style="margin-top:12px">Show more</button>
   <div class="insight" id="ins"></div>
@@ -288,7 +288,7 @@ function draw(){
  document.getElementById('lgv').textContent=(R==='w'?'Hourly':'Daily')+' volume';
  VIS=ev; shown=30; table();
 }
-let VIS=[],SORT='t',WF='',shown=30;
+let VIS=[],SORT='t',DIR=-1,WF='',shown=30;
 function stats(){
  const ws=hLast-7*DAY+H,Wk=C.filter(r=>r[0]>=ws),o=mc(Wk[0][1]),c=mc(Wk[Wk.length-1][4]);
  const wk=EV.filter(e=>e.t>=ws-H&&e.h1!=null),top=wk.reduce((a,e)=>Math.abs(e.h1)>Math.abs(a.h1)?e:a,wk[0]);
@@ -305,9 +305,10 @@ function stats(){
 }
 function table(){
  let rows=VIS.filter(e=>!WF||e.who===WF);
- rows=SORT==='t'?rows.slice().sort((a,b)=>b.t-a.t):rows.filter(e=>e.h24!=null).sort((a,b)=>SORT==='up'?b.h24-a.h24:a.h24-b.h24);
+ rows=rows.slice().sort((a,b)=>{const x=a[SORT],y=b[SORT];if(x==null||y==null)return (x==null)-(y==null);return DIR<0?y-x:x-y});
  const n=rows.length; rows=rows.slice(0,shown);
- let h='<tr><th style="text-align:left">Post</th><th>Mcap before</th><th>24h before</th><th>1h</th><th>24h</th><th>7d</th><th>Read</th></tr>';
+ const ar=k=>SORT===k?(DIR<0?' ↓':' ↑'):'',hc=(k,l,st='')=>`<th data-s="${k}" style="cursor:pointer;${st}${SORT===k?'color:var(--ink);font-weight:600':''}">${l}${ar(k)}</th>`;
+ let h='<tr>'+hc('t','Post','text-align:left;')+'<th>Mcap before</th>'+hc('pre','24h before')+hc('h1','1h')+hc('h24','24h')+hc('d7','7d')+'<th>Read</th></tr>';
  rows.forEach(e=>{const f=x=>`<td class="${cls(x)}">${fP(x)}</td>`;
   const tg=e.read==='Moved price up'?'tag big':e.read==='Moved price down'?'tag neg':'tag';
   h+=`<tr><td class="post"><a href="${e.url}" target="_blank" rel="noopener">${esc(sh(e.txt))}</a><small>${e.who} · ${fT(e.t)}</small></td><td>${fM(e.mc)}</td>${f(e.pre)}${f(e.h1)}${f(e.h24)}${f(e.d7)}<td><span class="${tg}">${e.read}</span></td></tr>`});
@@ -318,7 +319,13 @@ function table(){
 }
 document.getElementById('more').onclick=()=>{shown+=50;table()};
 document.querySelectorAll('#rng button').forEach(b=>b.onclick=()=>{R=b.dataset.r;document.querySelectorAll('#rng button').forEach(z=>z.setAttribute('aria-pressed',z===b));draw()});
-document.querySelectorAll('#srt button').forEach(b=>b.onclick=()=>{SORT=b.dataset.s;shown=30;document.querySelectorAll('#srt button').forEach(z=>z.setAttribute('aria-pressed',z===b));table()});
+function setSort(k,d){SORT=k;DIR=d;shown=30;
+ document.querySelectorAll('#srt button').forEach(z=>z.setAttribute('aria-pressed',z.dataset.s===k));
+ const lb=k==='t'?['Newest first','Oldest first']:['High to low','Low to high'];
+ document.querySelectorAll('#dir button').forEach((z,i)=>{z.textContent=lb[i];z.setAttribute('aria-pressed',+z.dataset.d===d)});table()}
+document.querySelectorAll('#srt button').forEach(b=>b.onclick=()=>setSort(b.dataset.s,DIR));
+document.querySelectorAll('#dir button').forEach(b=>b.onclick=()=>setSort(SORT,+b.dataset.d));
+document.getElementById('tbl').onclick=m=>{const th=m.target.closest('th[data-s]');if(th)setSort(th.dataset.s,th.dataset.s===SORT?-DIR:-1)};
 document.querySelectorAll('#who button').forEach(b=>b.onclick=()=>{WF=b.dataset.w;shown=30;document.querySelectorAll('#who button').forEach(z=>z.setAttribute('aria-pressed',z===b));table()});
 stats();draw();addEventListener('resize',draw);
 {const l=document.createElement('link');l.rel='icon';l.href=document.querySelector('.brand img').src;document.head.appendChild(l)}
