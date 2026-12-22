@@ -144,7 +144,7 @@ details summary::-webkit-details-marker{display:none}
 .ev{cursor:pointer}
 .ev circle{transition:r .15s}
 .ev:hover circle{r:13}
-#ntip{position:absolute;pointer-events:none;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.14);font-size:12.5px;line-height:1.5;padding:9px 12px;opacity:0;z-index:2;transition:opacity .12s;max-width:260px}
+#ntip{pointer-events:none;background:#f5f5f7;border-radius:12px;font-size:12.5px;line-height:1.45;padding:9px 14px;min-height:64px;margin-bottom:6px;box-sizing:border-box}#ntip .t0{color:#8e8e93;padding-top:12px}#ntip .tr{display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap}#ntip .tx{font-weight:600;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #ntip b{font-variant-numeric:tabular-nums}
 .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;font-weight:700}
 td.post{text-align:left;white-space:normal;min-width:220px;font-weight:500}
@@ -177,7 +177,7 @@ tr.top td{background:#fff7ec}
    </div>
    <div class="seg" id="rng"><button data-r="w" aria-pressed="true">This week</button><button data-r="3m" aria-pressed="false">3 months</button><button data-r="all" aria-pressed="false">Since launch</button></div>
   </div>
-  <div class="cw" style="margin-top:14px"><svg id="nchart"></svg><div id="ntip"></div></div>
+  <div class="cw" style="margin-top:14px"><div id="ntip"></div><svg id="nchart"></svg></div>
   <div class="legend"><span><i style="background:var(--acc)"></i>Team post</span><span><i style="background:#1d1d1f"></i><span id="lgm">Market cap (hourly close)</span></span><span><i style="background:#d9d9de"></i><span id="lgv">Hourly volume</span></span></div>
   <div class="minis minis4" id="minis"></div>
  </section>
@@ -231,7 +231,7 @@ let R='w';
 function series(){
  if(R==='w'){const t0=hLast-7*DAY+H;return {pts:C.filter(r=>r[0]>=t0).map(r=>({t:r[0]+H,c:mc(r[4]),v:r[5],w:H})),log:false}}
  const t0=R==='3m'?D[D.length-1].t-91*DAY:D[0].t;
- return {pts:D.filter(r=>r.t>=t0).map(r=>({t:r.t+DAY,c:mc(r.c),v:r.v,w:DAY})),log:R==='all'};
+ return {pts:D.filter(r=>r.t>=t0).map(r=>({t:r.t+DAY,c:mc(r.c),v:r.v,w:DAY})),log:false};
 }
 function draw(){
  const svg=document.getElementById('nchart'),W=svg.clientWidth,Ht=svg.clientHeight,sm=W<600;
@@ -250,12 +250,12 @@ function draw(){
  let lo=Infinity,hi=-Infinity;P.forEach(p=>{lo=Math.min(lo,p.c);hi=Math.max(hi,p.c)});
  let y;
  if(log){const a=Math.log10(lo)-0.08,b=Math.log10(hi)+0.08;y=v=>pt+(b-Math.log10(v))/(b-a)*ch;lo=10**a;hi=10**b}
- else{const pad=(hi-lo)*.12;lo-=pad;hi+=pad;y=v=>pt+(hi-v)/(hi-lo)*ch}
+ else{const pad=(hi-lo)*.12;lo=Math.max(0,lo-pad);hi+=pad;y=v=>pt+(hi-v)/(hi-lo)*ch}
  const yc=v=>y(Math.max(lo,Math.min(hi,v)));
  const vmax=Math.max(...P.map(p=>p.v)),vy0=Ht-pb;
  let s='';
  const grid=log?[1e5,3e5,1e6,3e6,1e7,3e7,1e8].filter(g=>g>=lo&&g<=hi):(()=>{const st=(hi-lo)>12e6?5e6:(hi-lo)>3e6?1e6:5e5,g=[];for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)g.push(v);return g})();
- grid.forEach(g=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(g)}" y2="${y(g)}" stroke="#ececf0"/><text x="${pl-10}" y="${y(g)+4}" text-anchor="end" font-size="11.5" fill="#8e8e93">${g>=1e6?'$'+(g/1e6)+'M':'$'+(g/1e3)+'K'}</text>`});
+ grid.forEach(g=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(g)}" y2="${y(g)}" stroke="#ececf0"/><text x="${pl-10}" y="${y(g)+4}" text-anchor="end" font-size="11.5" fill="#8e8e93">${g>=1e6?'$'+(g/1e6)+'M':g?'$'+(g/1e3)+'K':'$0'}</text>`});
  if(R==='w'){for(let t=Math.ceil(T0/DAY)*DAY;t<=T1;t+=DAY*(sm?2:1))s+=`<text x="${x(t)}" y="${Ht-6}" text-anchor="middle" font-size="11.5" fill="#8e8e93">${fD(t)}</text>`}
  else{let d=new Date(T0*1000);d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1));const stepM=R==='all'?(sm?3:2):1;
   for(;d.getTime()/1000<=T1;d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+stepM,1)))s+=`<text x="${x(d.getTime()/1000)}" y="${Ht-6}" text-anchor="middle" font-size="11.5" fill="#8e8e93">${fD(d.getTime()/1000,1)}</text>`}
@@ -274,14 +274,14 @@ function draw(){
  s+=`<line id="hx" y1="${pt}" y2="${vy0-14}" stroke="#c7c7cc" opacity="0"/><circle id="hd" r="4" fill="#1d1d1f" opacity="0"/>`;
  svg.innerHTML=s;
  const tip=document.getElementById('ntip'),hx=svg.querySelector('#hx'),hd=svg.querySelector('#hd');
- function show(html,px,py){tip.innerHTML=html;tip.style.opacity=1;const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(px-tw/2,0),W-tw)+'px';tip.style.top=Math.max(py-tip.offsetHeight-14,0)+'px'}
+ const TIP0='<div class="t0">Hover over a post to see what was said and how the price moved. Click it to open the post on X.</div>';function show(html){tip.innerHTML=html}show(TIP0);
  svg.onmousemove=m=>{const g=m.target.closest('.ev');const r=svg.getBoundingClientRect(),mx=m.clientX-r.left;
   if(g){const e=EV[+g.dataset.i];hx.setAttribute('opacity',0);hd.setAttribute('opacity',0);
-   show(`<div style="color:#8e8e93">${fT(e.t)} · ${e.who}</div><div style="font-weight:600;margin:2px 0 4px;white-space:normal">${esc(e.txt)}</div>1h <b class="${cls(e.h1)}">${fP(e.h1)}</b> · 24h <b class="${cls(e.h24)}">${fP(e.h24)}</b> · 7d <b class="${cls(e.d7)}">${fP(e.d7)}</b>`,x(e.t),m.clientY-r.top-6);return}
+   show(`<div class="tr"><span style="color:#8e8e93">${fT(e.t)} · ${e.who}</span><span>1h <b class="${cls(e.h1)}">${fP(e.h1)}</b> · 24h <b class="${cls(e.h24)}">${fP(e.h24)}</b> · 7d <b class="${cls(e.d7)}">${fP(e.d7)}</b></span></div><div class="tx">${esc(e.txt)}${e.txt.length>=58?'…':''}</div>`);return}
   let b=P[0];P.forEach(p=>{if(Math.abs(x(p.t)-mx)<Math.abs(x(b.t)-mx))b=p});
   const bx=x(b.t),by=y(b.c);hx.setAttribute('x1',bx);hx.setAttribute('x2',bx);hx.setAttribute('opacity',1);hd.setAttribute('cx',bx);hd.setAttribute('cy',by);hd.setAttribute('opacity',1);
-  show(`<div style="color:#8e8e93">${R==='w'?fT(b.t):fD(b.t-DAY)+' '+new Date((b.t-DAY)*1000).getUTCFullYear()}</div>Mcap <b>${fM(b.c)}</b> · Vol <b>${fK(b.v)}</b>`,bx,by)};
- svg.onmouseleave=()=>{tip.style.opacity=0;hx.setAttribute('opacity',0);hd.setAttribute('opacity',0)};
+  show(`<div style="color:#8e8e93">${R==='w'?fT(b.t):fD(b.t-DAY)+' '+new Date((b.t-DAY)*1000).getUTCFullYear()}</div>Mcap <b>${fM(b.c)}</b> · Vol <b>${fK(b.v)}</b>`)};
+ svg.onmouseleave=()=>{show(TIP0);hx.setAttribute('opacity',0);hd.setAttribute('opacity',0)};
  svg.onclick=m=>{const g=m.target.closest('.ev');if(g)window.open(EV[+g.dataset.i].url,'_blank','noopener')};
  document.getElementById('lgm').textContent='Market cap ('+(R==='w'?'hourly':'daily')+' close'+(log?', log scale':'')+')';
  document.getElementById('lgv').textContent=(R==='w'?'Hourly':'Daily')+' volume';
