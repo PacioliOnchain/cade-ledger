@@ -334,8 +334,7 @@ function loadHash(){const h=location.hash.slice(1);if(!h.includes('='))return fa
  if(Object.keys(o).length<3)return false;V={...V,...o};return true}
 $('#share').addEventListener('click',async()=>{saveHash();gc('share-link-copied','Copied a scenario link');try{await navigator.clipboard.writeText(shareURL());toast('Link copied. Anyone who opens it sees your scenario')}catch(e){toast('Copy the address bar to share this scenario')}});
 function isBase(){const B={launch:defLaunch,...PRE.base};return H==2&&Object.keys(B).every(k=>+V[k]==+B[k])}
-const SHARE=location.host.endsWith('.vercel.app')?location.origin:'https://cade-ledger.vercel.app';
-function shareURL(){const B={launch:defLaunch,...PRE.base};const d=Object.keys(B).filter(k=>+V[k]!==+B[k]).map(k=>k+'='+(+V[k]));d.push('h='+H);return SHARE+'/s?'+d.join('&')}
+function shareURL(){return 'https://paciolionchain.github.io/cade-ledger/#'+Object.entries(V).map(([k,v])=>k+'='+(+v)).join('&')+'&h='+H}
 function postHref(){const R=S.you,last=R[R.length-1];const txt=`My $PUMPCADE case: ${fm(last.mc)} ${H} year${H>1?'s':''} after Cade launches (${fx(last.mc/NOW.mc)} today).\n\nBuild yours:`;return 'https://x.com/intent/post?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(shareURL())}
 function updPost(){if(!S||!S.you)return;const h=postHref();for(const id of ['#post','#post2']){const a=$(id);if(a)a.href=h}}
 function postX(){saveHash();updPost();gc('post-to-x','Opened Post to X')}
