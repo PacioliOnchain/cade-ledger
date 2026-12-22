@@ -302,7 +302,7 @@ function minis(ev,P){
  document.getElementById('minis').innerHTML=
  `<div class="mini"><div class="l">Market cap, ${nm}</div><div class="v ${c>=o?'up':'dn'}">${fP((c/o-1)*100)}</div><div class="n">${fM(o)} to ${fM(c)}</div></div>`+
  `<div class="mini"><div class="l">Biggest 1 hour reaction, ${nm}</div><div class="v ${top?cls(top.h1):''}">${top?fP(top.h1):'–'}</div><div class="n">${top?esc(top.lab||(top.txt.length>34?top.txt.slice(0,32).trimEnd()+'…':top.txt)):'No posts'}</div></div>`+
- `<div class="mini"><div class="l">Price up 24h after a post</div><div class="v">${done.length?Math.round(up/done.length*100)+'%':'–'}</div><div class="n">${done.length?up+' of '+done.length+' posts'+(bu!=null?' · vs '+bu+'% '+bl:''):'Too recent to measure'}</div></div>`+
+ `<div class="mini"><div class="l">Higher price 24h after a post</div><div class="v">${done.length?up+' of '+done.length:'–'}</div><div class="n">${done.length?Math.round(up/done.length*100)+'% of posts'+(bu!=null?' · vs '+bu+'% '+bl:''):'Too recent to measure'}</div></div>`+
  `<div class="mini"><div class="l">Team posts logged</div><div class="v">${ev.length}</div><div class="n">${cap(nm)}, by a fixed rule</div></div>`;
 }
 function stats(){
